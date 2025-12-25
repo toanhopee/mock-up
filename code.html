@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html class="" lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>HairStyle AI - Complete Prototype</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&family=Noto+Sans:wght@300..800&display=swap" rel="stylesheet"/>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Tailwind Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13c8ec",
+                        "primary-dark": "#0eb5d6",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#101f22",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a2c30",
+                        "text-main-light": "#0d191b",
+                        "text-main-dark": "#ffffff",
+                        "text-sec-light": "#4c8d9a",
+                        "text-sec-dark": "#9abec7",
+                        "card-light": "#ffffff",
+                        "card-dark": "#1a2c30",
+                        "border-color": "#e7f1f3",
+                        "text-main": "#0d191b",
+                        "text-sub": "#4c8d9a",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .icon-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .face-guide-overlay {
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(16, 31, 34, 0.4) 100%);
+        }
+        .custom-checkbox:checked {
+            background-color: #13c8ec;
+            border-color: #13c8ec;
+        }
+    </style>
+    <!-- React Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-50 transition-colors duration-200">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Common Components ---
+
+        const Navigation = () => {
+             const location = useLocation();
+             const navigate = useNavigate();
+             const isActive = (path) => location.pathname === path;
+
+             // Helper for login state simulation
+             const isLoggedIn = true; 
+
+             return (
+                <header className="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md px-4 lg:px-10 py-3">
+                    <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/')}>
+                        <div className="size-8 text-primary flex items-center justify-center">
+                            <span className="material-symbols-outlined text-3xl">content_cut</span>
+                        </div>
+                        <h2 className="text-lg font-bold leading-tight tracking-[-0.015em] text-slate-900 dark:text-white">HairStyle AI</h2>
+                    </div>
+                    <nav className="hidden lg:flex flex-1 justify-center gap-8">
+                        <Link to="/" className={`text-sm font-medium leading-normal transition-colors ${isActive('/') ? 'text-primary' : 'hover:text-primary text-slate-600 dark:text-slate-300'}`}>Trang chủ</Link>
+                        <Link to="/upload" className={`text-sm font-medium leading-normal transition-colors ${isActive('/upload') ? 'text-primary' : 'hover:text-primary text-slate-600 dark:text-slate-300'}`}>Phân tích khuôn mặt</Link>
+                        <Link to="/finder" className={`text-sm font-medium leading-normal transition-colors ${isActive('/finder') ? 'text-primary' : 'hover:text-primary text-slate-600 dark:text-slate-300'}`}>Tìm tiệm</Link>
+                        <Link to="/history" className={`text-sm font-medium leading-normal transition-colors ${isActive('/history') ? 'text-primary' : 'hover:text-primary text-slate-600 dark:text-slate-300'}`}>Lịch sử</Link>
+                    </nav>
+                    <div className="flex items-center gap-4">
+                        {!isLoggedIn ? (
+                            <Link to="/login" className="hidden sm:flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-slate-900 text-sm font-bold leading-normal hover:bg-primary/90 transition-colors">
+                                <span className="truncate">Đăng nhập</span>
+                            </Link>
+                        ) : (
+                             <div className="flex items-center gap-3">
+                                <Link to="/review" className="text-sm font-medium hover:text-primary hidden md:block">Viết đánh giá</Link>
+                                <div className="bg-center bg-no-repeat bg-cover rounded-full size-10 border-2 border-slate-200 dark:border-slate-700 cursor-pointer" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDS5n1NYENCq_A83cLBv2Z7LhksTUo37jHq0UexspQbsXy9-PMWsuNWXaVwEn_fGFHGpGMi4JZbk3XfGjN6u2-073r9mkIrHbm7Z-29_rvX-v5-WVlGAOL1PAbhlbGe9pZSTuwaAQ4itrtDjEKyJOJy2-8mQU_qZQaMB1lDcAtMxxWmZJRAFoVP5FtICAaURALXt2S6nY0qsY0m-VHSh7p4TZkSsi90VvuuswIlLbXKlwjZMnh_EOPL1sCI-2QnVGKXahNiJYWgwo8")'}}></div>
+                             </div>
+                        )}
+                    </div>
+                </header>
+             );
+        };
+
+        const Footer = () => (
+            <div className="flex justify-center gap-6 mt-auto py-8 text-slate-400 dark:text-slate-600 text-sm border-t border-slate-200 dark:border-slate-800 bg-background-light dark:bg-background-dark">
+                <a className="hover:text-primary transition-colors" href="#">Điều khoản sử dụng</a>
+                <a className="hover:text-primary transition-colors" href="#">Chính sách bảo mật</a>
+                <a className="hover:text-primary transition-colors" href="#">Hợp tác Salon</a>
+            </div>
+        );
+
+        // --- Screens ---
+
+        // Screen 1: Home / AI Results
+        const HomePage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+                    <Navigation />
+                    <main className="layout-container flex h-full grow flex-col px-4 md:px-10 lg:px-40 py-8">
+                        <div className="layout-content-container flex flex-col max-w-[1024px] mx-auto flex-1 w-full gap-8">
+                            {/* Page Heading & Summary */}
+                            <section className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pb-6 border-b border-slate-200 dark:border-slate-700">
+                                <div className="flex flex-col gap-3 max-w-2xl">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">Kết quả AI</span>
+                                        <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Ngày 24/05/2024</span>
+                                    </div>
+                                    <h1 className="text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em] text-slate-900 dark:text-white">
+                                        Khuôn mặt bạn thuộc dáng <span className="text-primary underline decoration-4 decoration-primary/30">Kim cương</span>
+                                    </h1>
+                                    <p className="text-slate-500 dark:text-slate-400 text-base md:text-lg font-normal leading-relaxed">
+                                        Dựa trên phân tích 12 điểm chạm trên khuôn mặt, AI đề xuất 3 kiểu tóc phù hợp nhất giúp cân đối gò má và tôn lên vẻ đẹp tự nhiên của bạn.
+                                    </p>
+                                </div>
+                                <button onClick={() => navigate('/upload')} className="flex shrink-0 cursor-pointer items-center justify-center rounded-lg h-10 px-5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-sm font-bold transition-colors gap-2">
+                                    <span className="material-symbols-outlined text-[18px]">cached</span>
+                                    <span className="truncate">Phân tích lại</span>
+                                </button>
+                            </section>
+
+                            {/* Recommendations List */}
+                            <div className="flex flex-col gap-6">
+                                {/* Card 1 */}
+                                <article className="@container group">
+                                    <div className="flex flex-col md:flex-row items-stretch rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 bg-surface-light dark:bg-surface-dark border border-slate-100 dark:border-slate-800 overflow-hidden">
+                                        <div className="w-full md:w-1/3 aspect-video md:aspect-auto bg-center bg-no-repeat bg-cover relative" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDeOXoDSTEz4aRbxrkU2O3WwNqTsN1GmYdRvfaOdND7vVy1KHjH4JLENpGC9YpVgWueanEFHlN-LMKD76P-FSbuhKEn3aliLF1PSnhn87o2Uaihz9YRike2gzuAGDW4_0e2v2IRxhmU54aznvEMZKowVjKsJGyrnOUQltBupYxrysbsjYk3r2g2bTTHy2LWKXTBmEx59cUE9wrGygpriDDYBEAZczOX_oDqiQWCgT6UeBU-UoT3YLnHC7MIZwhtkRiSGRT2jxYr7Vs")'}}>
+                                            <div className="absolute top-3 left-3 bg-white/90 dark:bg-black/80 backdrop-blur text-slate-900 dark:text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+                                                <span className="material-symbols-outlined text-primary text-[16px] icon-filled">verified</span>
+                                                Đề xuất số 1
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-1 flex-col p-6 gap-4 justify-between">
+                                            <div>
+                                                <div className="flex justify-between items-start mb-2">
+                                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Tóc uốn sóng lơi dài</h3>
+                                                    <span className="flex items-center gap-1 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded text-sm font-bold">98% Phù hợp</span>
+                                                </div>
+                                                <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-4 uppercase tracking-wide">Phong cách Hàn Quốc • Nữ tính • Dễ chăm sóc</p>
+                                                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-4 border border-slate-100 dark:border-slate-700/50">
+                                                    <div className="flex items-start gap-2">
+                                                        <span className="material-symbols-outlined text-primary mt-0.5">psychology_alt</span>
+                                                        <div>
+                                                            <p className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Tại sao phù hợp?</p>
+                                                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                                Kiểu tóc này giúp làm mềm đường viền hàm và cân đối gò má cao đặc trưng của mặt kim cương. Độ phồng tự nhiên ở phần đuôi tóc tạo cảm giác cằm đầy đặn hơn.
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                                <button onClick={() => navigate('/finder')} className="flex-1 min-w-[160px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 bg-primary hover:bg-primary/90 text-slate-900 text-sm font-bold transition-colors gap-2">
+                                                    <span className="material-symbols-outlined text-[18px]">store</span>
+                                                    Tìm tiệm làm tóc
+                                                </button>
+                                                <button className="flex-1 min-w-[160px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-bold transition-colors gap-2">
+                                                    <span className="material-symbols-outlined text-[18px]">face</span>
+                                                    Thử tóc ảo
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+
+                                {/* Card 2 */}
+                                <article className="@container group">
+                                    <div className="flex flex-col md:flex-row items-stretch rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 bg-surface-light dark:bg-surface-dark border border-slate-100 dark:border-slate-800 overflow-hidden">
+                                        <div className="w-full md:w-1/3 aspect-video md:aspect-auto bg-center bg-no-repeat bg-cover relative" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDAZsA13QrFW9y7KVmK-p_e48UpM0ITxEKuqemFgd2UOB6_MKC4cJb3MXwBVMxbFeCumMBfIVwVFQtyb1_XTDsIL1hk304XWynh9vUrFAlunFIgRsJnVn6fGl0WLW0H3b6kJ1MYUsnVSksB6Iy4hg93pBU1A6rp-yeB3prlhY-yE0o8EZkw0i8jiMQqDKSyMu3r-t4xnqAuwFkQ6IR9CWcTDEIVlgqlTXKKik5Ga4TS66a3-G6R9U3PUXnc8yFeesYSHgTEavaCbfs")'}}>
+                                            <div className="absolute top-3 left-3 bg-white/90 dark:bg-black/80 backdrop-blur text-slate-900 dark:text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+                                                <span className="material-symbols-outlined text-primary text-[16px]">filter_2</span>
+                                                Đề xuất số 2
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-1 flex-col p-6 gap-4 justify-between">
+                                            <div>
+                                                <div className="flex justify-between items-start mb-2">
+                                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Tóc Bob tỉa layer</h3>
+                                                    <span className="flex items-center gap-1 text-primary dark:text-primary bg-primary/10 px-2 py-1 rounded text-sm font-bold">95% Phù hợp</span>
+                                                </div>
+                                                <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-4 uppercase tracking-wide">Hiện đại • Cá tính • Tôn vinh đôi mắt</p>
+                                                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-4 border border-slate-100 dark:border-slate-700/50">
+                                                    <div className="flex items-start gap-2">
+                                                        <span className="material-symbols-outlined text-primary mt-0.5">psychology_alt</span>
+                                                        <div>
+                                                            <p className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Tại sao phù hợp?</p>
+                                                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                                Cắt tỉa layer tạo độ phồng tự nhiên, giúp che bớt phần trán rộng nếu có và hướng sự chú ý vào đôi mắt. Đây là lựa chọn tuyệt vời cho vẻ ngoài năng động.
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                                <button onClick={() => navigate('/finder')} className="flex-1 min-w-[160px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 bg-primary hover:bg-primary/90 text-slate-900 text-sm font-bold transition-colors gap-2">
+                                                    <span className="material-symbols-outlined text-[18px]">store</span>
+                                                    Tìm tiệm làm tóc
+                                                </button>
+                                                <button className="flex-1 min-w-[160px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-bold transition-colors gap-2">
+                                                    <span className="material-symbols-outlined text-[18px]">face</span>
+                                                    Thử tóc ảo
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Screen 2: Review Page
+        const ReviewPage = () => {
+            return (
+                <div className="flex flex-col min-h-screen bg-background-light dark:bg-background-dark">
+                    <Navigation />
+                    <main className="flex flex-col items-center justify-start flex-grow w-full py-8 px-4 sm:px-6 lg:px-8">
+                        <div className="w-full max-w-5xl flex flex-col gap-8">
+                            {/* Heading */}
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-6">
+                                <div>
+                                    <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-2">Viết đánh giá</h1>
+                                    <p className="text-slate-500 dark:text-slate-400 text-base">Chia sẻ trải nghiệm của bạn để giúp cộng đồng làm đẹp.</p>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-700 shadow-sm">
+                                    <span className="material-symbols-outlined text-green-500 text-[18px]">verified</span>
+                                    <span>Đã xác thực dịch vụ</span>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                                {/* Left Column: Context */}
+                                <div className="lg:col-span-4 flex flex-col gap-6 sticky top-24">
+                                    <div className="bg-white dark:bg-[#1a2c30] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                                        <div className="relative h-48 w-full">
+                                            <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCI9GaLDN0sWSirhUZbXl_owSoN1mtdc9t9rAeSyWwXMzNPlPN2xyaGT5dtkLarKa3e-Ggzlom47asNwdGZIWTRlL46Pl94m5v40rJaMwoBlniX92lDc0yyr-2XlEiG1DgH_F2CkmlBcEJVAWg0Wosqr-UrZOQdTYECYMk2pSDcwHRtiZ7_vZyfxnsTPF7b7bBtydyhzu5CEoeO4WGey06I_HsT7ys88EayH-YSWKG45vlfi6nkCoxRVVCzbAmzqLo832iwJp-Eh5I")'}}></div>
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                            <div className="absolute bottom-4 left-4 text-white">
+                                                <p className="text-xs font-semibold uppercase tracking-wider bg-primary/90 px-2 py-0.5 rounded mb-1 w-fit">Đã hoàn thành</p>
+                                                <h3 className="text-xl font-bold">Salon Luxury</h3>
+                                            </div>
+                                        </div>
+                                        <div className="p-5 flex flex-col gap-4">
+                                            <div className="flex items-start gap-3">
+                                                <div className="bg-slate-100 dark:bg-slate-700 p-2 rounded-lg text-slate-600 dark:text-slate-300">
+                                                    <span className="material-symbols-outlined">calendar_month</span>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase">Thời gian</p>
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">14:00 • 24 tháng 10, 2023</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-start gap-3">
+                                                 <div className="bg-slate-100 dark:bg-slate-700 p-2 rounded-lg text-slate-600 dark:text-slate-300">
+                                                    <span className="material-symbols-outlined">content_cut</span>
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase">Dịch vụ</p>
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">Cắt tóc layer & Nhuộm nâu khói</p>
+                                                </div>
+                                            </div>
+                                            <hr className="border-gray-100 dark:border-gray-700 my-1"/>
+                                            <div className="bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 rounded-lg p-3 flex gap-3 items-center">
+                                                <span className="material-symbols-outlined text-green-600 dark:text-green-400">verified_user</span>
+                                                <p className="text-xs text-green-800 dark:text-green-300 leading-tight">Đánh giá của bạn sẽ được hiển thị với nhãn "Đã xác thực" để tăng độ tin cậy.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* Right Column: Review Form */}
+                                <div className="lg:col-span-8 flex flex-col gap-6">
+                                    <div className="bg-white dark:bg-[#1a2c30] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 md:p-8">
+                                        <div className="mb-8">
+                                            <label className="block text-lg font-bold text-slate-900 dark:text-white mb-4">Bạn đánh giá trải nghiệm thế nào?</label>
+                                            <div className="flex flex-col items-center sm:items-start gap-4">
+                                                <div className="flex gap-2 group/stars">
+                                                    {[1,2,3,4,5].map(i => (
+                                                        <button key={i} className="text-gray-300 hover:text-primary hover:scale-110 transition-all focus:outline-none">
+                                                            <span className="material-symbols-outlined text-5xl icon-filled">star</span>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Chạm vào sao để đánh giá</p>
+                                            </div>
+                                        </div>
+                                        <div className="mb-8">
+                                            <label className="block text-base font-bold text-slate-900 dark:text-white mb-3">Điểm nổi bật (Chọn nhanh)</label>
+                                            <div className="flex flex-wrap gap-3">
+                                                {['Không gian đẹp', 'Stylist nhiệt tình', 'Giá hợp lý', 'Sạch sẽ', 'Tư vấn tốt', 'Kết quả ưng ý'].map(tag => (
+                                                    <button key={tag} className="px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-transparent text-slate-600 dark:text-slate-300 text-sm font-medium hover:border-primary hover:text-primary hover:bg-primary/5 transition-colors focus:ring-2 focus:ring-primary/50">
+                                                        {tag}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div className="mb-8">
+                                            <label className="block text-base font-bold text-slate-900 dark:text-white mb-2" htmlFor="review-text">Chi tiết đánh giá</label>
+                                            <div className="relative">
+                                                <textarea className="w-full rounded-lg bg-slate-50 dark:bg-slate-900 border-gray-200 dark:border-gray-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all p-4 resize-none" id="review-text" placeholder="Hãy chia sẻ thêm về kiểu tóc mới, thái độ phục vụ hay không gian quán..." rows="5"></textarea>
+                                                <div className="absolute bottom-3 right-3 text-xs text-slate-400 dark:text-slate-500">0/500 ký tự</div>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-end gap-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                                            <button className="px-6 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Hủy bỏ</button>
+                                            <button className="px-8 py-2.5 rounded-lg bg-primary text-white font-bold hover:bg-cyan-500 shadow-md shadow-cyan-500/20 transition-all flex items-center gap-2">
+                                                <span className="material-symbols-outlined text-[20px]">send</span>
+                                                Gửi đánh giá
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        // Screen 3: Salon Detail
+        const SalonDetailPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-200">
+                    <Navigation />
+                    <main className="flex-grow w-full max-w-[1280px] mx-auto px-4 lg:px-8 py-6">
+                         {/* Breadcrumbs */}
+                        <div className="flex flex-wrap gap-2 mb-6 text-sm">
+                            <Link to="/" className="text-text-sec-light dark:text-text-sec-dark hover:text-primary hover:underline">Trang chủ</Link>
+                            <span className="text-text-sec-light dark:text-text-sec-dark">/</span>
+                            <Link to="/finder" className="text-text-sec-light dark:text-text-sec-dark hover:text-primary hover:underline">Tìm tiệm</Link>
+                            <span className="text-text-sec-light dark:text-text-sec-dark">/</span>
+                            <span className="text-text-main-light dark:text-text-main-dark font-medium">Salon 30Shine Premium</span>
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                             {/* Left Column */}
+                             <div className="lg:col-span-8 flex flex-col gap-8">
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex flex-wrap items-end justify-between gap-4">
+                                        <div>
+                                            <h1 className="text-3xl lg:text-4xl font-black tracking-tight text-text-main-light dark:text-white mb-2">Salon 30Shine Premium</h1>
+                                            <div className="flex items-center gap-2 text-text-sec-light dark:text-text-sec-dark">
+                                                <span className="material-symbols-outlined text-lg">location_on</span>
+                                                <p className="text-base font-normal">123 Nguyễn Trãi, Quận 1, TP. HCM</p>
+                                                <span className="mx-1">•</span>
+                                                <span className="text-primary font-bold">Đang mở cửa</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2 bg-surface-light dark:bg-surface-dark px-3 py-1.5 rounded-lg shadow-sm border border-gray-100 dark:border-gray-800">
+                                            <span className="material-symbols-outlined text-yellow-400 icon-filled">star</span>
+                                            <span className="font-bold text-lg">4.8</span>
+                                            <span className="text-sm text-text-sec-light dark:text-text-sec-dark">(120 đánh giá)</span>
+                                        </div>
+                                    </div>
+                                    {/* Image Grid */}
+                                    <div className="grid grid-cols-4 grid-rows-2 gap-3 h-[400px] w-full mt-2 rounded-xl overflow-hidden">
+                                        <div className="col-span-2 row-span-2 bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDGu9-Veh-p5glrQa1oYFL4uTRf5NGw7Zf1qibu-IuzJGsRQLYQOxokSdNL7g3V1JcdjiOPgtblpmTVQVWJm_mbYgLmE8IoEXgjkfR-3bQDPAr2PD1ryBqzaVEBo77RU0rWNe4IDdCbCtkuHkDhB7CjWlqafvBj3RZ2KIv3xejplL7VkKXmd4cmgeCJ-RoxQKmMWyqQ9cFDuaHV9EeQPTptslYQh1tYD9LsRRNk4IrSRS_kQyhwDBQMlNQZzIOeuTt8VOm7MF04Bes")'}}></div>
+                                        <div className="col-span-1 row-span-1 bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuB10hR57hPGjY8e1FPgFSuypS6FqIcpPthhfeKkzhviqHHAULDK5-pHcb0iwOj8zVe42M7buMHV-y3z76DDa78h9XYIYGqexmowPX8Z6RDsm4E5h5aC8urwNKp69-VU9zwhu9g9mJ5rYei6ZcJyIdSUmk5c4bCW5Ya-LKrQttMrdAVUoSA-PVbOrwKdlYZsx9Qdrc8MwEiFtonExFUHuJ-o7DaLxi_w_B2tqzI8dWfx0atha8lH7rVJ2mvpY9O1B1rX7ghvVcxM8yk")'}}></div>
+                                        <div className="col-span-1 row-span-1 bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuAlCecnFzGsmuVGZq6rrjpVc0lmO-smOphTWyH7M_RCp0MbUF7qP2-k_i2rFghCWKBR0QTnQmSVPNGi23KOAEqBD0jiqOuh4lSYcoBBDE34N-axHM8s53T1z2RaXYbCEPrOKARRBkCwqU9raDqW_MqCiPCGrQYFsgchkxkFZoFdo_V22lxHrsjJ9kroVUE61ry5ej4UJe7p6HB_hkBWNSoHcsqiR7AQn3n4fnlaLJXnz66JNPoSeCtv9Zy448YWN8igz0KWvYt2sno")'}}></div>
+                                        <div className="col-span-2 row-span-1 bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuA4eWwdJRx2ijwSqFokgv9Ydh6ghxSGKW63Sz_gzLPxA338WQ2U92lqrUU1yHZ1Bi_PNa5PbPN0dNGWuOLEpNeQ8rNi6hv4ZJcwDDW9wiih4JFoLy2iQqAZaaRDaQl2nAdimecm08jd3l_7d0fNqrGQS8wvaZpSbtxVKmcmWyzIub3g_kM_v6tjo6Yh_rEGYzg8JYUSoHDb9HBCrmHIhKGRUVGfT3rTa-CSc4Lqt50qB1AZUl1DBjKRAgng-z73BD3EtljgE_6ANtk")'}}></div>
+                                    </div>
+                                </div>
+
+                                {/* Services */}
+                                <div className="flex flex-col gap-6">
+                                     <div className="flex items-center justify-between border-b border-[#e7f1f3] dark:border-[#2a3c40] pb-2">
+                                        <h3 className="text-2xl font-bold text-text-main-light dark:text-white">Bảng giá dịch vụ</h3>
+                                     </div>
+                                     <div className="space-y-4">
+                                          <h4 className="text-lg font-bold text-text-main-light dark:text-white flex items-center gap-2">
+                                            <span className="material-symbols-outlined text-primary">waves</span> Uốn Tóc
+                                         </h4>
+                                         {/* AI Suggested Item */}
+                                         <div className="relative group flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border-2 border-primary/30 hover:border-primary transition-all overflow-hidden">
+                                            <div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
+                                                <span className="material-symbols-outlined text-[14px]">auto_awesome</span> AI Gợi ý
+                                            </div>
+                                            <div className="flex-1 pr-8">
+                                                <div className="flex items-center gap-3 mb-1">
+                                                    <h5 className="font-bold text-lg text-text-main-light dark:text-white">Uốn Ruffles Layer</h5>
+                                                </div>
+                                                <p className="text-sm text-text-sec-light dark:text-text-sec-dark mb-2">Phù hợp với khuôn mặt trái xoan của bạn. Tạo độ phồng tự nhiên.</p>
+                                                <div className="flex items-center gap-4 text-xs font-medium text-text-sec-light dark:text-text-sec-dark">
+                                                    <div className="flex items-center gap-1 bg-background-light dark:bg-background-dark px-2 py-1 rounded">
+                                                        <span className="material-symbols-outlined text-[16px]">schedule</span> 90 - 120 phút
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="mt-4 sm:mt-0 sm:text-right flex flex-row sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4">
+                                                <div className="flex flex-col items-end">
+                                                    <span className="text-xl font-black text-primary">350.000đ</span>
+                                                </div>
+                                                <button onClick={() => navigate('/booking')} className="bg-primary hover:bg-primary/90 text-white transition-colors h-10 px-6 flex items-center justify-center rounded-lg text-sm font-bold shadow-lg shadow-primary/20">
+                                                    Đặt ngay
+                                                </button>
+                                            </div>
+                                        </div>
+                                     </div>
+                                </div>
+                             </div>
+                             
+                             {/* Right Column (Sidebar) */}
+                             <div className="lg:col-span-4 relative">
+                                <div className="sticky top-24 flex flex-col gap-6">
+                                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-lg border border-[#e7f1f3] dark:border-[#2a3c40] p-6">
+                                        <h3 className="text-lg font-bold text-text-main-light dark:text-white mb-4">Đặt lịch hẹn</h3>
+                                        <button onClick={() => navigate('/booking')} className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-lg shadow-lg shadow-primary/30 transition-all flex items-center justify-center gap-2">
+                                            <span>Đặt Lịch Ngay</span>
+                                            <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                                        </button>
+                                        <p className="text-xs text-center text-text-sec-light dark:text-text-sec-dark mt-3">Không cần thanh toán trước</p>
+                                    </div>
+                                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-[#e7f1f3] dark:border-[#2a3c40] p-4 overflow-hidden">
+                                         <div className="relative w-full aspect-video bg-gray-200 rounded-lg mb-4 bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuD14kv__4nMWr94RaS3ZSEYil_KAehI6fhoNiXyVWKLAmpHzjh0ZuNTRv2JBesuLtSdl7VfV_uqx1wG2CljTdFe7wmeVVos-fPwWiPTErluxkQkQtS19wRSLi5FWt_Xju9ysTTjjei_0pu7IV8422MOmfKL9tWa_UhUqmXXTNoSTGXLKEedkzqPU3blg4xdjZ52kPBVJnSFkzmEqd2HGVUCeEMln5aBa7VhWH3cGN97Cn17csHPBNbKNEoQ68wxvdwfpg50gew4mvc")'}}>
+                                            <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
+                                                <button className="bg-white text-text-main-light px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-gray-50 transition-colors">Xem bản đồ</button>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-3">
+                                            <div className="flex items-start gap-3">
+                                                <span className="material-symbols-outlined text-primary mt-0.5">storefront</span>
+                                                <div>
+                                                    <p className="text-sm font-bold text-text-main-light dark:text-white">Giờ mở cửa</p>
+                                                    <p className="text-sm text-text-sec-light dark:text-text-sec-dark">08:30 - 21:00 (Hàng ngày)</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-start gap-3">
+                                                <span className="material-symbols-outlined text-primary mt-0.5">call</span>
+                                                <div>
+                                                    <p className="text-sm font-bold text-text-main-light dark:text-white">Liên hệ</p>
+                                                    <p className="text-sm text-text-sec-light dark:text-text-sec-dark">090 123 4567</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                             </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Screen 4: Upload Photo
+        const UploadPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden bg-background-light dark:bg-background-dark text-[#0d191b] dark:text-white">
+                    <Navigation />
+                    <div className="layout-container flex h-full grow flex-col">
+                        <div className="px-4 sm:px-10 lg:px-40 flex flex-1 justify-center py-5">
+                            <div className="layout-content-container flex flex-col max-w-[1200px] flex-1">
+                                <div className="flex flex-col gap-3 p-4">
+                                    <div className="flex gap-6 justify-between items-center">
+                                        <p className="text-[#0d191b] dark:text-white text-base font-medium leading-normal">Bước 2 trên 4</p>
+                                        <span className="text-sm text-slate-500 dark:text-slate-400">Tiếp theo: Chọn phong cách</span>
+                                    </div>
+                                    <div className="rounded-full bg-[#cfe3e7] dark:bg-gray-700 overflow-hidden">
+                                        <div className="h-2 rounded-full bg-primary transition-all duration-500 ease-out" style={{width: '50%'}}></div>
+                                    </div>
+                                    <p className="text-[#4c8d9a] dark:text-primary/80 text-sm font-semibold leading-normal uppercase tracking-wider">Phân tích khuôn mặt</p>
+                                </div>
+                                <div className="flex flex-wrap justify-between gap-3 px-4 pb-2 pt-4">
+                                    <div className="flex min-w-72 flex-col gap-2">
+                                        <h1 className="text-[#0d191b] dark:text-white tracking-tight text-[32px] font-bold leading-tight">Chụp ảnh hoặc Tải lên</h1>
+                                        <p className="text-[#4c8d9a] dark:text-gray-400 text-base font-normal leading-normal max-w-2xl">
+                                            Để AI gợi ý kiểu tóc chuẩn xác nhất, chúng tôi cần một bức ảnh rõ nét khuôn mặt của bạn. Dữ liệu của bạn được bảo mật tuyệt đối.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 p-4">
+                                    <div className="lg:col-span-8 flex flex-col gap-6">
+                                        <div className="flex flex-col items-stretch justify-start rounded-xl shadow-sm border border-[#e7f1f3] dark:border-[#2a3b3e] bg-white dark:bg-[#1a2c30] overflow-hidden">
+                                            <div className="relative w-full aspect-video bg-black rounded-t-xl group overflow-hidden">
+                                                <div className="absolute inset-0 bg-center bg-no-repeat bg-cover opacity-60" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuA3uElCPIe3R1pRzX6eTLrMQGR7XP7O2VEhisQ_UJj-VN6dbsGNU6pM3GoVckcrO2B5LRf0i6yx9uFIJHhCev7YwgnDJq7C2reNd3I3QPvMVDeoSWVvG2iWnJNtp9xp39LBWbSAsOSJ8hn73cb8VCN5j1QcV_mtVkUGZxSGeOjGKR2cYt6lbuP07j_NqNlNK1J4AYK0jcR1KdAt9mIC_57cZKnekNPusNih6LAhieeXTBqoMcaKbhEfK_h8VD1FnEjuIasEZlWw0js")'}}></div>
+                                                <div className="absolute inset-0 face-guide-overlay pointer-events-none flex items-center justify-center">
+                                                    <div className="w-[35%] h-[70%] border-2 border-dashed border-primary/70 rounded-[50%] shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] relative"></div>
+                                                </div>
+                                                <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-2 border border-white/10">
+                                                    <div className="size-2 rounded-full bg-green-500 animate-pulse"></div>
+                                                    <span className="text-white text-xs font-medium">Camera đang hoạt động</span>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-6 bg-white dark:bg-[#1a2c30]">
+                                                <div className="flex flex-col gap-1 w-full sm:w-auto">
+                                                    <p className="text-[#0d191b] dark:text-white text-lg font-bold leading-tight">Camera Trực tiếp</p>
+                                                </div>
+                                                <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                                                    <button className="flex items-center justify-center gap-2 h-10 px-6 rounded-lg bg-primary hover:bg-[#0ebbd9] text-[#0d191b] text-sm font-bold shadow-lg shadow-primary/20 transition-all transform active:scale-95" onClick={() => navigate('/')}>
+                                                        <span className="material-symbols-outlined text-[20px]">photo_camera</span>
+                                                        Chụp ảnh
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="lg:col-span-4 flex flex-col gap-6">
+                                        <div className="bg-white dark:bg-[#1a2c30] rounded-xl p-6 shadow-sm border border-[#e7f1f3] dark:border-[#2a3b3e]">
+                                            <h3 className="text-[#0d191b] dark:text-white text-xl font-bold leading-tight mb-5 flex items-center gap-2">
+                                                <span className="material-symbols-outlined text-primary">lightbulb</span>
+                                                Hướng dẫn chụp ảnh
+                                            </h3>
+                                            <div className="flex flex-col gap-4">
+                                                <div className="flex gap-4 items-start">
+                                                    <div className="shrink-0 size-12 rounded-lg bg-[#f0f7f9] dark:bg-gray-700 bg-center bg-cover" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBaRzrUqLH7RehDPKki14VT2zOtz0wThxKP-wjZ0r4DbfX4EVrlOV2cUCcMpjHAPwD0-Ecz-I8xkijvfiMNZUBc0ATIsCV-M4Eg7ikGi0FgB5JniStzFPCxr7WBGgM58CTcT3b2E-ZyOf1g58hMYZLM9WbmXeKLqhbC2FN2z7-B1H7w9cMVb3IKIYU0aJWNlwmwwKofaQeb3oDbJembgNlDitnPkLgiZMFUmbVD2YWPpO8F08Hx4hKl2SQerEb4l2cHOORZKhTjQTc")'}}></div>
+                                                    <div>
+                                                        <p className="text-[#0d191b] dark:text-white font-bold text-sm">Đủ ánh sáng</p>
+                                                        <p className="text-[#4c8d9a] dark:text-gray-400 text-xs mt-1">Đảm bảo khuôn mặt sáng đều, tránh ngược sáng.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Screen 5: Salon Finder
+        const FinderPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white min-h-screen flex flex-col">
+                    <Navigation />
+                    <main className="flex-grow w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                        <div className="mb-8">
+                            <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-2 tracking-tight">Tìm kiếm tiệm làm tóc</h1>
+                            <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-slate-300">
+                                <span>Gợi ý tốt nhất cho:</span>
+                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary border border-primary/20">✨ Tóc Layer Dài - Sóng Lơi</span>
+                            </div>
+                        </div>
+                        {/* Filters ... (simplified) */}
+                        <div className="bg-white dark:bg-[#1a2c30] rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 mb-8">
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                                <div className="md:col-span-4 lg:col-span-5 relative group">
+                                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
+                                        <span className="material-symbols-outlined">search</span>
+                                    </div>
+                                    <input className="block w-full p-3 pl-10 text-sm text-slate-900 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-slate-800 dark:border-slate-600 dark:placeholder-slate-400 dark:text-white transition-all" placeholder="Nhập vị trí, tên đường hoặc tên tiệm..." type="text"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col lg:flex-row gap-6">
+                            <div className="flex-1">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Salon Card 1 */}
+                                    <div onClick={() => navigate('/salon')} className="group bg-white dark:bg-[#1a2c30] rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col h-full cursor-pointer">
+                                        <div className="relative h-48 w-full overflow-hidden">
+                                            <div className="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuABYDTN3LkmUS6GhCvlgBbrpgRWpKSiMESj9IM_gvzUxmM-qmrQboxwY_Pe3sHgAre0LaUFkXrh35GfGhIpFiD4HVgSnng3Du44IOpNdYZeGI8F5qz0hys-ryMJGDXmfrWg9mPI0QTY-3eIPWnFEuAYQTS8pka7fq-jPA1YmSLVdgqwTu3RCDAmb_pz5vJiU2gewTi0UOmqa2yK0RkdDJI0LXH73W7qiwB5AucqvjB9sgFTWgtUq19WYGH4dKbO1eGN-b6A_J2RKxY")'}}></div>
+                                        </div>
+                                        <div className="p-4 flex flex-col flex-1">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="text-lg font-bold text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors">The Hair Station</h3>
+                                            </div>
+                                            <button className="flex-1 py-2.5 px-4 bg-primary text-white text-sm font-bold rounded-lg shadow-sm hover:bg-primary/90 hover:shadow transition-all text-center mt-auto">Đặt lịch ngay</button>
+                                        </div>
+                                    </div>
+                                    {/* Salon Card 2 */}
+                                    <div onClick={() => navigate('/salon')} className="group bg-white dark:bg-[#1a2c30] rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col h-full cursor-pointer">
+                                        <div className="relative h-48 w-full overflow-hidden">
+                                            <div className="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCAiCvhxIYeSFMFHqKdnc2sO0GurcWxj61lH8qIPZALwVPgdISWdvGF4GfSP5otsg22H5zhohVA8B1aEcHRZASoKvelkdYkgaVnTscm6KKnJGfFLyc6_CK9C7VDcjUCjNqaU_k6zT5gnA7-AXXjKhUWnXOIJq_fbD98MPWT3Ebnn_iJrSONzXzkXIlmCQmiGu9M-pkSYnstfBBE34YfEkuUQ-N-7rHyhbPSb0ZDhEETNES9lrYYzO5AKQFz8ARQXIF-8cZnskYkQLM")'}}></div>
+                                        </div>
+                                        <div className="p-4 flex flex-col flex-1">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="text-lg font-bold text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors">Seoul Hair Design</h3>
+                                            </div>
+                                             <button className="flex-1 py-2.5 px-4 bg-primary text-white text-sm font-bold rounded-lg shadow-sm hover:bg-primary/90 hover:shadow transition-all text-center mt-auto">Đặt lịch ngay</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Screen 6: History
+        const HistoryPage = () => {
+             return (
+                <div className="bg-background-light dark:bg-background-dark font-display text-text-main dark:text-white antialiased transition-colors duration-200">
+                    <Navigation />
+                    <main className="layout-container flex flex-col min-h-[calc(100vh-65px)]">
+                        <div className="flex-1 w-full max-w-[1024px] mx-auto px-4 md:px-6 py-8">
+                            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                                <div>
+                                    <h1 className="text-3xl md:text-4xl font-black leading-tight tracking-tight text-text-main dark:text-white mb-2">Lịch sử Đặt lịch</h1>
+                                    <p className="text-text-sub dark:text-gray-400 text-base font-normal">Quản lý và theo dõi các cuộc hẹn làm đẹp của bạn</p>
+                                </div>
+                            </div>
+                            <div className="flex flex-col gap-5">
+                                {/* Booking Item 1 */}
+                                <div className="bg-card-light dark:bg-card-dark rounded-xl p-4 md:p-5 shadow-sm border border-transparent hover:border-primary/20 transition-all group">
+                                    <div className="flex flex-col md:flex-row gap-5">
+                                        <div className="shrink-0 w-full md:w-[160px] aspect-video md:aspect-square bg-gray-200 rounded-lg overflow-hidden relative">
+                                            <div className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuAAxZALO3O5fg2HQK4asLcIPYljzylC72X1bm3xhPihr0ceI50I6V__td4WHobhov2f2V1leA6gdyw3ZIUgKIBdK4BvfjhKFFXuCVUiD4HcIGFKqolT-pk8muJvXIx7Nnki53LUoBGVb5IbJtBaBAGh_z69qyOWON4ohwUy9LR3VNfF7wakt0dG3b8UtN4N_tJwsVQgehAaV7uomdEYJlxv7cx2OuV7RbgoAkry3gUrbTWHP8yQxBC4WaLkI0zOg5XJjlUm8eRF2_c")'}}></div>
+                                            <div className="absolute top-2 left-2 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm">SẮP TỚI</div>
+                                        </div>
+                                        <div className="flex flex-1 flex-col justify-between gap-4">
+                                            <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+                                                <div>
+                                                    <h3 className="text-lg font-bold text-text-main dark:text-white leading-tight mb-1">30Shine Premium</h3>
+                                                    <div className="flex items-center gap-2 text-primary bg-primary/10 w-fit px-2 py-1 rounded text-sm font-medium">
+                                                        <span className="material-symbols-outlined text-[16px] icon-filled">schedule</span>
+                                                        <span>14:30 - Hôm nay, 20/10/2023</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+             )
+        };
+
+        // Screen 7: Booking Page
+        const BookingPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark text-text-main dark:text-gray-100 antialiased min-h-screen flex flex-col">
+                    <Navigation />
+                    <main className="flex-grow w-full max-w-7xl mx-auto px-4 md:px-8 py-8">
+                        <div className="mb-8">
+                            <h1 className="text-3xl md:text-4xl font-extrabold text-text-main dark:text-white tracking-tight mb-2">Đặt lịch làm tóc</h1>
+                            <p className="text-text-sub dark:text-gray-400 text-lg">Hoàn tất 4 bước đơn giản để có mái tóc ưng ý</p>
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                            <div className="lg:col-span-8 flex flex-col gap-10">
+                                {/* Step 1 */}
+                                <section className="flex flex-col gap-4">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-text-main font-bold text-sm">1</span>
+                                            <h3 className="text-xl font-bold text-text-main dark:text-white">Chọn tiệm tóc</h3>
+                                        </div>
+                                    </div>
+                                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-border-color dark:border-gray-700 flex flex-col sm:flex-row gap-4">
+                                        <div className="w-full sm:w-48 h-32 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0 relative">
+                                            <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuByJicmE_WMIFs-CRClHc0SxPMIrPIKBUtYdBagtAJWOhNNSzz_wZG_jNzRNRwXRPHVv15otWX1AGdNgcZmHCos1GP4SO2tfl6h8OdY1BxcYVfSdKNubT5SWwDmoaSldf1EtjO8bx7IUtt1RYIWz8vVIm0LOof3I0pZ3F1HgHRzmsZ4HORu8_CfuxV8PDBd6YcZq2k-v-zYUjETKB_67zu2Wan7-qWPmzMGOPGZNZedwKUc8ysu8bv70IRxYMi9ueE7ej2Akegaum0")'}}></div>
+                                        </div>
+                                        <div className="flex flex-col justify-between flex-1">
+                                            <div>
+                                                <h4 className="text-lg font-bold text-text-main dark:text-white mb-1">Salon Stylist Pro - Quận 1</h4>
+                                                <p className="text-text-sub dark:text-gray-400 text-sm flex items-center gap-1 mb-2">123 Đường Nguyễn Huệ, Bến Nghé, Quận 1, TP.HCM</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                                <hr className="border-border-color dark:border-gray-700"/>
+                                {/* Step 2 */}
+                                <section className="flex flex-col gap-6">
+                                    <div className="flex items-center gap-2">
+                                        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-text-main font-bold text-sm">2</span>
+                                        <h3 className="text-xl font-bold text-text-main dark:text-white">Chọn dịch vụ</h3>
+                                    </div>
+                                    <div className="space-y-4">
+                                        <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-border-color dark:border-gray-700 overflow-hidden">
+                                            <div className="bg-gray-50 dark:bg-gray-800 px-4 py-3 border-b border-border-color dark:border-gray-700 flex justify-between items-center">
+                                                <span className="font-bold text-text-main dark:text-white">Cắt & Tạo kiểu</span>
+                                            </div>
+                                            <div className="divide-y divide-border-color dark:divide-gray-700">
+                                                <label className="flex items-center p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors group">
+                                                    <input defaultChecked className="custom-checkbox w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/>
+                                                    <div className="ml-4 flex-1">
+                                                        <div className="flex justify-between">
+                                                            <span className="font-semibold text-text-main dark:text-white">Cắt tóc nam Combo 7 bước</span>
+                                                            <span className="font-bold text-primary">100.000đ</span>
+                                                        </div>
+                                                    </div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+                            {/* Sticky Sidebar */}
+                            <div className="lg:col-span-4 relative">
+                                <div className="sticky top-24 space-y-4">
+                                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-lg border border-border-color dark:border-gray-700 overflow-hidden">
+                                        <div className="p-4 bg-background-light dark:bg-gray-800 border-b border-border-color dark:border-gray-700">
+                                            <h3 className="font-bold text-lg text-text-main dark:text-white">Thông tin đặt lịch</h3>
+                                        </div>
+                                        <div className="p-5 flex flex-col gap-4">
+                                            <div className="flex justify-between items-end">
+                                                <span className="font-bold text-text-main dark:text-white">Tổng cộng</span>
+                                                <span className="text-2xl font-black text-primary">100.000đ</span>
+                                            </div>
+                                            <button onClick={() => navigate('/history')} className="w-full bg-primary hover:bg-cyan-400 text-text-main font-bold py-3.5 px-4 rounded-xl shadow-md transition-all transform active:scale-95 mt-2 flex items-center justify-center gap-2">
+                                                <span>Xác nhận đặt lịch</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Screen 8: Login Page
+        const LoginPage = () => {
+             const navigate = useNavigate();
+             return (
+                <div className="bg-background-light dark:bg-background-dark font-display antialiased text-text-main dark:text-white h-screen overflow-hidden flex min-h-full">
+                    {/* Left Side: Hero Image */}
+                    <div className="relative hidden w-0 flex-1 lg:block h-full">
+                        <div className="absolute inset-0 h-full w-full bg-cover bg-center bg-no-repeat" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuC6g0_EEfly0Ad9TZMKj29MUjA4gXdfHAvPT9GpOufD-rPBPSAMFQgJTWfhwDEBqO_gwHzRtk4PHGPPd4UkyPlGfLapr8DAPYo6T23aUNBiLn4AcvGjFVNd6T4oDYQJ3bi275zm7rh68aKzA9Ol6Ow0ZzpKZMf8sWezA8h8up-D5WbmpQ3V3zzGYIVTfAcifnTcAfdPBbs7jMMK-o3YEcpcNcAz7rz-O4mH-12Q_DrwR8PTfnSakQfysOsb1Ivlz-AbTDBl-IwSueI")'}}>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                            <div className="absolute bottom-10 left-10 right-10 text-white p-6 backdrop-blur-md bg-white/10 rounded-xl border border-white/20">
+                                <p className="text-lg font-medium leading-relaxed">"Ứng dụng tuyệt vời để tìm tiệm làm tóc ưng ý. Tôi đã tìm được salon ruột của mình nhờ HairStyle Finder!"</p>
+                            </div>
+                        </div>
+                    </div>
+                    {/* Right Side: Form */}
+                    <div className="flex flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 h-full overflow-y-auto bg-white dark:bg-background-dark shadow-2xl z-10 w-full lg:w-[600px]">
+                        <div className="mx-auto w-full max-w-sm lg:w-96">
+                             <div className="flex flex-col gap-2 mb-8">
+                                <h2 className="text-xl font-bold">HairStyle Finder</h2>
+                                <h1 className="text-3xl font-black text-text-main dark:text-white">Chào mừng trở lại!</h1>
+                             </div>
+                             <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); navigate('/'); }}>
+                                <div>
+                                    <label className="block text-sm font-medium mb-2">Email</label>
+                                    <input className="block w-full h-12 rounded-lg border-border-color bg-background-light dark:bg-background-dark pl-4" placeholder="nguyenvan@example.com" type="text"/>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium mb-2">Mật khẩu</label>
+                                    <input className="block w-full h-12 rounded-lg border-border-color bg-background-light dark:bg-background-dark pl-4" placeholder="••••••••" type="password"/>
+                                </div>
+                                <button className="flex w-full justify-center items-center rounded-lg bg-primary h-12 px-4 text-sm font-bold text-white shadow-sm hover:bg-primary/90" type="submit">Đăng nhập</button>
+                             </form>
+                             <div className="mt-6 text-center">
+                                 <Link to="/" className="text-sm text-text-sub hover:underline">Quay lại trang chủ</Link>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+             );
+        };
+
+        // --- App Wrapper ---
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/review" element={<ReviewPage />} />
+                        <Route path="/salon" element={<SalonDetailPage />} />
+                        <Route path="/upload" element={<UploadPage />} />
+                        <Route path="/finder" element={<FinderPage />} />
+                        <Route path="/history" element={<HistoryPage />} />
+                        <Route path="/booking" element={<BookingPage />} />
+                        <Route path="/login" element={<LoginPage />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
